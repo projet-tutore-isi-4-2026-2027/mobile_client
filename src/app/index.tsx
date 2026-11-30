@@ -1,17 +1,19 @@
-import { Text, View, StyleSheet } from "react-native";
+import { Button, Text } from 'react-native-paper';
+import { useSignOut } from '../auth/api';
+import ScreenContainer from '../core/ui/ScreenContainer';
 
-export default function Index() {
+const HomeScreen = () => {
+  const signOut = useSignOut();
+
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
+    <ScreenContainer>
+      <Text variant="headlineMedium">Bienvenue sur LightWay</Text>
+      <Text variant="bodyMedium">Vous êtes connecté. La carte arrivera ici.</Text>
+      <Button mode="outlined" onPress={signOut}>
+        Se déconnecter
+      </Button>
+    </ScreenContainer>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+export default HomeScreen;
