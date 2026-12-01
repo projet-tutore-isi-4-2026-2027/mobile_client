@@ -24,7 +24,7 @@
   "submit": {
     "production": {
       "android": {
-        "serviceAccountKeyPath": "./google-play-cle.json",
+        "releaseStatus": "completed",
         "track": "internal"
       }
     }
