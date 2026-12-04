@@ -1,24 +1,19 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { AppError } from '../../../core/errors/app-error';
-import { messageFromError } from '../../../core/errors/error-messages';
+import { useState } from 'react';
+import { messageFromError } from '@/core/errors/error-messages';
+import { currentLanguage, translate } from '@/core/i18n';
 import { requestEmailCode, verifyEmail } from '../../auth.module';
-import { useAuthStore } from '../auth.store';
+import { useAuthStore } from '../state/auth.store';
+import { RESEND_DELAY_SECONDS, useCountdown } from './use-countdown';
 
 export const useEmailVerificationViewModel = () => {
-  const { email, resendIn } = useLocalSearchParams<{ email: string; resendIn?: string }>();
+  const { email } = useLocalSearchParams<{ email: string }>();
   const setStatus = useAuthStore((state) => state.setStatus);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(Number(resendIn ?? 60));
-
-  useEffect(() => {
-    if (secondsLeft <= 0) return;
-    const timer = setTimeout(() => setSecondsLeft(secondsLeft - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [secondsLeft]);
+  const { secondsLeft, restart } = useCountdown(RESEND_DELAY_SECONDS);
 
   const submit = async () => {
     setLoading(true);
@@ -38,11 +33,10 @@ export const useEmailVerificationViewModel = () => {
     setError(null);
     setInfo(null);
     try {
-      const delivery = await requestEmailCode.execute(email);
-      setSecondsLeft(delivery.resendAvailableInSeconds);
-      setInfo('Un nouveau code vient d’être envoyé.');
+      await requestEmailCode.execute(email, currentLanguage());
+      restart(RESEND_DELAY_SECONDS);
+      setInfo(translate('auth.code.resent'));
     } catch (e) {
-      if (e instanceof AppError && e.extra.retryAfterSeconds) setSecondsLeft(e.extra.retryAfterSeconds);
       setError(messageFromError(e));
     }
   };

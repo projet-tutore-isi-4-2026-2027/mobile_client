@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { AppError } from '../../../core/errors/app-error';
-import { messageFromError } from '../../../core/errors/error-messages';
+import { AppError } from '@/core/errors/app-error';
+import { messageFromError } from '@/core/errors/error-messages';
+import { currentLanguage } from '@/core/i18n';
 import { loginWithEmail, requestEmailCode } from '../../auth.module';
-import { normalizeEmail } from '../../application/credentials';
-import { useAuthStore } from '../auth.store';
+import { useAuthStore } from '../state/auth.store';
 import { useGoogleViewModel } from './use-google.view-model';
 
 export const useLoginViewModel = () => {
@@ -16,15 +16,10 @@ export const useLoginViewModel = () => {
   const [loading, setLoading] = useState(false);
   const { googleLoading, signInWithGoogle } = useGoogleViewModel(setError);
 
+  /** Mot de passe correct mais adresse jamais confirmée : nouveau code, puis écran de confirmation. */
   const goToVerification = async () => {
-    const delivery = await requestEmailCode.execute(email);
-    router.push({
-      pathname: '/email-verification',
-      params: {
-        email: normalizeEmail(email) ?? email,
-        resendIn: String(delivery.resendAvailableInSeconds),
-      },
-    });
+    await requestEmailCode.execute(email, currentLanguage());
+    router.push({ pathname: '/email-verification', params: { email: email.trim().toLowerCase() } });
   };
 
   const submit = async () => {
@@ -35,11 +30,8 @@ export const useLoginViewModel = () => {
       setStatus('signedIn');
     } catch (e) {
       try {
-        if (e instanceof AppError && e.code === 'AUTH_EMAIL_NOT_VERIFIED') {
-          await goToVerification();
-        } else {
-          setError(messageFromError(e));
-        }
+        if (e instanceof AppError && e.code === 'AUTH_EMAIL_NOT_VERIFIED') await goToVerification();
+        else setError(messageFromError(e));
       } catch (inner) {
         setError(messageFromError(inner));
       }
@@ -47,8 +39,6 @@ export const useLoginViewModel = () => {
       setLoading(false);
     }
   };
-
-  const goToRegister = () => router.push('/register');
 
   return {
     email,
@@ -60,6 +50,8 @@ export const useLoginViewModel = () => {
     loading,
     submit,
     signInWithGoogle,
-    goToRegister,
+    goToRegister: () => router.push('/register'),
+    goToPhoneLogin: () => router.push('/phone-login'),
+    goToForgotPassword: () => router.push({ pathname: '/forgot-password', params: { email } }),
   };
 };

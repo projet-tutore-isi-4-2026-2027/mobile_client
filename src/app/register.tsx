@@ -1,1 +1,1 @@
-export { default } from '../auth/presentation/screens/register.screen';
+export { RegisterScreen as default } from '@/auth/api';
