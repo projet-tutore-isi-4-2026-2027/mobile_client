@@ -1,1 +1,1 @@
-export { default } from '../auth/presentation/screens/email-verification.screen';
+export { EmailVerificationScreen as default } from '@/auth/api';

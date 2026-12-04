@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { messageFromError } from '../../../core/errors/error-messages';
+import { messageFromError } from '@/core/errors/error-messages';
+import { currentLanguage } from '@/core/i18n';
 import { registerWithEmail } from '../../auth.module';
 import { useGoogleViewModel } from './use-google.view-model';
 
@@ -16,22 +17,14 @@ export const useRegisterViewModel = () => {
     setLoading(true);
     setError(null);
     try {
-      const registration = await registerWithEmail.execute(email, password);
-      router.push({
-        pathname: '/email-verification',
-        params: {
-          email: registration.email,
-          resendIn: String(registration.delivery.resendAvailableInSeconds),
-        },
-      });
+      const registration = await registerWithEmail.execute(email, password, currentLanguage());
+      router.push({ pathname: '/email-verification', params: { email: registration.email } });
     } catch (e) {
       setError(messageFromError(e));
     } finally {
       setLoading(false);
     }
   };
-
-  const goToLogin = () => router.push('/login');
 
   return {
     email,
@@ -43,6 +36,7 @@ export const useRegisterViewModel = () => {
     loading,
     submit,
     signInWithGoogle,
-    goToLogin,
+    goToLogin: () => router.push('/login'),
+    goToPhoneLogin: () => router.push('/phone-login'),
   };
 };

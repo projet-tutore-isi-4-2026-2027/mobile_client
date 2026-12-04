@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { messageFromError } from '../../../core/errors/error-messages';
+import { messageFromError } from '@/core/errors/error-messages';
 import { loginWithGoogle } from '../../auth.module';
-import { useAuthStore } from '../auth.store';
+import { useAuthStore } from '../state/auth.store';
 
 export const useGoogleViewModel = (onError: (message: string | null) => void) => {
   const setStatus = useAuthStore((state) => state.setStatus);

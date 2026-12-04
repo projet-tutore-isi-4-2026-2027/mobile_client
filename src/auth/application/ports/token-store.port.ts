@@ -1,6 +1,6 @@
-import { Tokens } from './auth-api.port';
+import type { Tokens } from './auth-api.port';
 
-/** Stockage sécurisé des jetons sur le téléphone. */
+/** Stockage chiffré des jetons sur le téléphone. */
 export interface TokenStore {
   read(): Promise<Tokens | null>;
   save(tokens: Tokens): Promise<void>;

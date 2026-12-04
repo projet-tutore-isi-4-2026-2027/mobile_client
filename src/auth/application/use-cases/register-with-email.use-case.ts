@@ -1,6 +1,7 @@
-import { AppError } from '../../../core/errors/app-error';
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, normalizeEmail } from '../credentials';
-import { AuthApi, CodeDelivery } from '../ports/auth-api.port';
+import { AppError } from '@/core/errors/app-error';
+import type { Language } from '@/core/i18n';
+import { normalizeEmail, passwordProblem } from '../credential-rules';
+import type { AuthApi, CodeDelivery } from '../ports/auth-api.port';
 
 export type Registration = {
   email: string;
@@ -12,14 +13,14 @@ export type Registration = {
  * Aucune session n'est ouverte à ce stade (voir VerifyEmailUseCase).
  */
 export class RegisterWithEmailUseCase {
-  constructor(private authApi: AuthApi) {}
+  constructor(private readonly authApi: AuthApi) {}
 
-  async execute(rawEmail: string, password: string): Promise<Registration> {
+  async execute(rawEmail: string, password: string, locale: Language): Promise<Registration> {
     const email = normalizeEmail(rawEmail);
     if (!email) throw new AppError('INVALID_EMAIL');
-    if (password.length < MIN_PASSWORD_LENGTH) throw new AppError('PASSWORD_TOO_SHORT');
-    if (password.length > MAX_PASSWORD_LENGTH) throw new AppError('PASSWORD_TOO_LONG');
-    const delivery = await this.authApi.registerWithEmail(email, password);
+    const problem = passwordProblem(password);
+    if (problem) throw new AppError(problem);
+    const delivery = await this.authApi.registerWithEmail(email, password, locale);
     return { email, delivery };
   }
 }

@@ -1,8 +1,8 @@
-import { TokenStore } from '../ports/token-store.port';
+import type { TokenStore } from '../ports/token-store.port';
 
-/** Au démarrage : la session existe si un jeton de rafraîchissement est stocké. Aucun appel réseau. */
+/** Au démarrage : la session existe si des jetons sont stockés. Aucun appel réseau (22.5). */
 export class RestoreSessionUseCase {
-  constructor(private tokenStore: TokenStore) {}
+  constructor(private readonly tokenStore: TokenStore) {}
 
   async execute(): Promise<boolean> {
     return (await this.tokenStore.read()) !== null;
